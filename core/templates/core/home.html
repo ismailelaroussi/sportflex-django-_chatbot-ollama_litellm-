@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<section class="bg-gradient-to-r from-primary to-slate-800 text-white">
+    <div class="max-w-6xl mx-auto px-4 py-20 text-center">
+        <h1 class="text-4xl md:text-5xl font-extrabold mb-4">Dépassez vos limites avec <span class="text-accent">SportFlex</span></h1>
+        <p class="text-lg text-gray-300 mb-8">Équipements, textile et accessoires de sport pour tous les passionnés.</p>
+        <a href="{% url 'store:product_list' %}" class="bg-accent hover:bg-orange-600 transition text-white font-semibold px-6 py-3 rounded-xl">
+            Découvrir la boutique
+        </a>
+    </div>
+</section>
+
+{% if categories %}
+<section class="max-w-6xl mx-auto px-4 py-12">
+    <h2 class="text-2xl font-bold mb-6">Catégories populaires</h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        {% for category in categories %}
+        <a href="{% url 'store:product_list' %}?categorie={{ category.slug }}"
+           class="bg-white rounded-xl shadow p-4 text-center hover:shadow-lg transition">
+            <div class="text-3xl mb-2">🏅</div>
+            <div class="font-medium text-sm">{{ category.name }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if featured_products %}
+<section class="max-w-6xl mx-auto px-4 py-12">
+    <h2 class="text-2xl font-bold mb-6">Produits en vedette</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {% for product in featured_products %}
+            {% include 'store/includes/product_card.html' with product=product %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if latest_products %}
+<section class="max-w-6xl mx-auto px-4 py-12">
+    <h2 class="text-2xl font-bold mb-6">Nouveautés</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {% for product in latest_products %}
+            {% include 'store/includes/product_card.html' with product=product %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

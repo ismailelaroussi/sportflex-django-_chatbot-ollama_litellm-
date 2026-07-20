@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Connexion — SportFlex{% endblock %}
+{% block content %}
+<section class="max-w-md mx-auto px-4 py-16">
+    <h1 class="text-3xl font-bold mb-6 text-center">Connexion</h1>
+    <form method="post" class="space-y-4 bg-white p-6 rounded-xl shadow">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="text-red-600 text-xs mt-1">{{ field.errors|striptags }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+        <p class="text-red-600 text-sm">{{ form.non_field_errors|striptags }}</p>
+        {% endif %}
+        <button type="submit" class="w-full bg-accent text-white font-semibold py-2 rounded-lg hover:bg-orange-600 transition">
+            Se connecter
+        </button>
+    </form>
+    <p class="text-center text-sm mt-4">
+        Pas encore de compte ?
+        <a href="{% url 'accounts:register' %}" class="text-accent font-medium">Inscrivez-vous</a>
+    </p>
+</section>
+{% endblock %}

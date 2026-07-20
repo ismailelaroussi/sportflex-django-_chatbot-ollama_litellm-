@@ -1,0 +1,98 @@
+{% load static %}
+<div id="sportflex-chatbot" class="fixed bottom-5 right-5 z-50">
+    <!-- Bouton flottant -->
+    <button id="chatbot-toggle"
+            class="bg-accent hover:bg-orange-600 text-white rounded-full w-14 h-14 shadow-lg flex items-center justify-center text-2xl transition">
+        💬
+    </button>
+
+    <!-- Fenêtre de chat -->
+    <div id="chatbot-window"
+         class="hidden flex-col fixed bottom-24 right-5 w-80 h-[28rem] bg-white rounded-2xl shadow-2xl border overflow-hidden">
+        <div class="bg-primary text-white px-4 py-3 flex justify-between items-center">
+            <div>
+                <p class="font-semibold text-sm">Assistant SportFlex</p>
+                <p class="text-xs text-gray-300">Propulsé par Ollama / LiteLLM</p>
+            </div>
+            <button id="chatbot-close" class="text-white text-lg">✕</button>
+        </div>
+
+        <div id="chatbot-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm bg-gray-50">
+            <div class="bg-white border rounded-lg px-3 py-2 max-w-[85%]">
+                👋 Bonjour ! Je suis l'assistant SportFlex. Posez-moi vos questions sur nos produits, tailles ou commandes.
+            </div>
+        </div>
+
+        <form id="chatbot-form" class="border-t p-2 flex gap-2">
+            {% csrf_token %}
+            <input id="chatbot-input" type="text" placeholder="Écrivez votre message..."
+                   class="flex-grow border rounded-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent" autocomplete="off">
+            <button type="submit" class="bg-accent text-white rounded-full w-9 h-9 flex items-center justify-center">➤</button>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    const toggleBtn = document.getElementById('chatbot-toggle');
+    const closeBtn = document.getElementById('chatbot-close');
+    const windowEl = document.getElementById('chatbot-window');
+    const form = document.getElementById('chatbot-form');
+    const input = document.getElementById('chatbot-input');
+    const messagesEl = document.getElementById('chatbot-messages');
+
+    function toggleWindow(show) {
+        windowEl.classList.toggle('hidden', !show);
+        windowEl.classList.toggle('flex', show);
+    }
+
+    toggleBtn.addEventListener('click', () => toggleWindow(windowEl.classList.contains('hidden')));
+    closeBtn.addEventListener('click', () => toggleWindow(false));
+
+    function addMessage(content, role) {
+        const bubble = document.createElement('div');
+        bubble.className = role === 'user'
+            ? 'bg-accent text-white rounded-lg px-3 py-2 max-w-[85%] ml-auto'
+            : 'bg-white border rounded-lg px-3 py-2 max-w-[85%]';
+        bubble.textContent = content;
+        messagesEl.appendChild(bubble);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function getCsrfToken() {
+        return document.querySelector('#chatbot-form [name=csrfmiddlewaretoken]').value;
+    }
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const message = input.value.trim();
+        if (!message) return;
+
+        addMessage(message, 'user');
+        input.value = '';
+
+        const typingBubble = document.createElement('div');
+        typingBubble.className = 'bg-white border rounded-lg px-3 py-2 max-w-[85%] text-gray-400 italic';
+        typingBubble.textContent = "L'assistant écrit...";
+        messagesEl.appendChild(typingBubble);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+        try {
+            const response = await fetch("{% url 'chatbot:send_message' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: JSON.stringify({ message: message }),
+            });
+            const data = await response.json();
+            typingBubble.remove();
+            addMessage(data.reply || data.error || "Erreur inconnue.", 'assistant');
+        } catch (err) {
+            typingBubble.remove();
+            addMessage("Erreur de connexion à l'assistant.", 'assistant');
+        }
+    });
+})();
+</script>
